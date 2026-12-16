@@ -21,6 +21,7 @@ namespace Pdir\ContaoKlaroConsentManager\Hooks;
 
 use Contao\CoreBundle\Monolog\ContaoContext;
 use Contao\CoreBundle\ServiceAnnotation\Hook;
+use Contao\Environment;
 use Contao\Frontend;
 use Contao\FrontendTemplate;
 use Contao\LayoutModel;
@@ -85,15 +86,20 @@ class GeneratePageHook
     /**
      * @param PageModel   $pageModel   the current page object
      * @param LayoutModel $layout      the active page layout applied for rendering the page
-     * @param PageRegular $pageRegular the current page type object
+     * @param PageRegular|null $pageRegular the current page type object (null for modern layouts, see LayoutListener)
      */
-    public function __invoke(PageModel $pageModel, LayoutModel $layout, PageRegular $pageRegular): void
+    public function __invoke(PageModel $pageModel, LayoutModel $layout, ?PageRegular $pageRegular = null): void
     {
-        global $objPage;
+        // use the given page, the global $objPage is not reliable for modern layouts
+        $objPage = $pageModel;
         // build a logger context
         $arrContext = ['contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR)];
 
-        $root = Frontend::getRootPageFromUrl();
+        $root = PageModel::findByPk($pageModel->rootId) ?? Frontend::getRootPageFromUrl();
+
+        if (null === $root) {
+            return;
+        }
 
         // at first, check for Klaro current page translation
         if (($this->translationPage = KlaroTranslationModel::findByLang_code($objPage->language)) === null) {
@@ -185,12 +191,15 @@ class GeneratePageHook
         #$scriptTemplate->klaro_config = "<script type='application/javascript' src='$configJsDebugSrc'></script>";
         $scriptTemplate->klaro_config = "<script type='application/javascript'>$configJsTemplate</script>";
 
+        // absolute paths: modern layouts have no <base> tag, relative paths would break on subpages
+        $bundlePath = Environment::get('path').'/bundles/pdircontaoklaroconsentmanager/js/';
+
         // provide the klaro.js Script
-        $scriptTemplate->klaro_script = "<script {$klaroConfig->scriptLoadingMode} data-config='{$klaroConfig->myConfigVariableName}' type='application/javascript' src='bundles/pdircontaoklaroconsentmanager/js/klaro.min.js'></script>";
+        $scriptTemplate->klaro_script = "<script {$klaroConfig->scriptLoadingMode} data-config='{$klaroConfig->myConfigVariableName}' type='application/javascript' src='{$bundlePath}klaro.min.js'></script>";
 
         #$GLOBALS['TL_CSS']['klaro'] = 'bundles/pdircontaoklaroconsentmanager/css/klaro.min.css|static';
         $GLOBALS['TL_BODY']['klaro'] = $scriptTemplate->parse();
-        $GLOBALS['TL_BODY'][] = "<script {$klaroConfig->scriptLoadingMode} type='application/javascript' src='bundles/pdircontaoklaroconsentmanager/js/fe.min.js'></script>";
+        $GLOBALS['TL_BODY']['klaro_fe'] = "<script {$klaroConfig->scriptLoadingMode} type='application/javascript' src='{$bundlePath}fe.min.js'></script>";
     }
 
     /**

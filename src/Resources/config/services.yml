@@ -13,6 +13,15 @@ services:
     pdir.klaro.hooks.getcontentelement:
         class: Pdir\ContaoKlaroConsentManager\Hooks\GetContentElementHook
 
+    # Modern page layouts (Contao 5.6+) do not trigger the generatePage hook.
+    # Registered by event name, so older Contao versions without LayoutEvent are not affected.
+    pdir.klaro.listener.layout:
+        class: Pdir\ContaoKlaroConsentManager\EventListener\LayoutListener
+        arguments:
+            - "@pdir.klaro.hooks.generatepage"
+        tags:
+            - { name: kernel.event_listener, event: Contao\CoreBundle\Event\LayoutEvent }
+
     # InsertTags
     Pdir\ContaoKlaroConsentManager\EventListener\KlaroButtonInsertTagListener:
         public: true

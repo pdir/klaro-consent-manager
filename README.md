@@ -13,6 +13,7 @@ System requirements
 -------------------
 
 * [Contao 4.9](https://github.com/contao/contao) or higher
+* Works with classic page layouts and with the modern (Twig) page layouts of Contao 5.6 and higher
 
 Installation & Configuration
 ----------------------------
