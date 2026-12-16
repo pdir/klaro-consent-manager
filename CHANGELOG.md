@@ -17,6 +17,10 @@ Types of changes
 - [Fixed] The root page and the language are taken from the current page instead of the URL
 - [Fixed] `fe.js` runs in its own scope, so its variables no longer collide with other scripts (e.g. "Identifier 'm' has already been declared")
 
+## [1.3.3](https://github.com/pdir/klaro-consent-manager/tree/1.3.3) – 2026-05-06
+
+- [Fixed] Reverted a change that caused a type error in `GeneratePageHook`
+
 ## [1.3.2](https://github.com/pdir/klaro-consent-manager/tree/1.3.2) – 2026-04-27
 
 - [Fixed] Type error in GeneratePageHook
