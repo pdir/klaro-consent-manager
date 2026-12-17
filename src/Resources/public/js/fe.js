@@ -13,6 +13,10 @@
  * file that was distributed with this source code.
  */
 
+// Own scope: classic scripts share the global scope, so top-level variables
+// like "m" would collide with other scripts on the page (SyntaxError).
+(() => {
+
 /**
  *  get a ConsentManager instance
  */
@@ -141,4 +145,6 @@ handleService('agreed','show');
 handleService('agreed','hide');
 handleService('rejected','show');
 handleService('rejected','hide');
+
+})();
 

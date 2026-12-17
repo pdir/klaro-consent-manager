@@ -10,6 +10,13 @@ Types of changes
     Security in case of vulnerabilities.
 )
 
+## [1.4.0](https://github.com/pdir/klaro-consent-manager/tree/1.4.0) – 2026-12-17
+
+- [Added] Support for modern page layouts (Contao 5.6+): Klaro is added via the `LayoutEvent`, because modern layouts do not trigger the `generatePage` hook
+- [Fixed] Klaro scripts are loaded with absolute paths, so they also work on subpages without a `<base>` tag
+- [Fixed] The root page and the language are taken from the current page instead of the URL
+- [Fixed] `fe.js` runs in its own scope, so its variables no longer collide with other scripts (e.g. "Identifier 'm' has already been declared")
+
 ## [1.3.3](https://github.com/pdir/klaro-consent-manager/tree/1.3.3) – 2026-05-06
 
 - [Fixed] Reverted a change that caused a type error in `GeneratePageHook`
